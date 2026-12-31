@@ -1,5 +1,7 @@
 # النص العربي على الفيديو: إصلاح الحروف المقطعة والمربعات الفارغة
 
+> English version below: [Arabic text on video — quick fixes](#english-arabic-text-on-video--quick-fixes)
+
 أربعة أعراض تغطي معظم مشاكل النص العربي في الفيديو، ولكل واحد سبب مختلف تمامًا. إصلاح العرض الخطأ لن يعمل، لذلك ابدأ بتحديد أي عرض عندك.
 
 | ما تراه | السبب الحقيقي | العلاج |
@@ -46,157 +48,38 @@
 
 ## الكود
 
-هذا الكود هو ما أنتج الإطارات الموجودة في `samples/` فعلًا. شغّلته على Remotion 4 وReact 18، والمخرج 1080×1920 بـ30 إطارًا في الثانية. لم أضع هنا مقتطفًا لم أرَ ناتجه.
-
-### ١. تحميل الخط قبل أول إطار
-
-```ts
-// src/fonts.ts
-import {staticFile} from 'remotion';
-
-export const loadArabicFont = async (): Promise<void> => {
-  const face = new FontFace('Cairo', `url(${staticFile('fonts/Cairo.ttf')})`);
-  await face.load();
-  (document.fonts as unknown as {add: (f: FontFace) => void}).add(face);
-  await document.fonts.ready;
-};
-```
-
-بدون `await` قبل أول إطار، الإطار صفر يُرسم بخط بديل ويمكن أن تخرج الحروف منفصلة. لذلك المكوّن يخفي النص (`visibility: hidden`) حتى ينتهي التحميل.
-
-### ٢. العنوان كلمة كلمة
-
-```tsx
-// src/ArabicTitle.tsx
-import React, {useEffect, useState} from 'react';
-import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {loadArabicFont} from './fonts';
-
-export const ArabicTitle: React.FC<{headline: string; kicker?: string}> = ({headline, kicker}) => {
-  const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    loadArabicFont().then(() => setReady(true));
-  }, []);
-
-  const words = headline.trim().split(/\s+/);
-
-  return (
-    <AbsoluteFill style={{backgroundColor: '#0b0d0e'}}>
-      <AbsoluteFill
-        style={{
-          padding: '0 90px',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'flex-end',
-        }}
-      >
-        {kicker ? (
-          <div
-            style={{
-              fontFamily: 'Cairo',
-              fontSize: 46,
-              color: '#2dc8b4',
-              marginBottom: 34,
-              direction: 'rtl',
-              opacity: interpolate(frame, [0, 18], [0, 1], {extrapolateRight: 'clamp'}),
-            }}
-          >
-            {kicker}
-          </div>
-        ) : null}
-
-        <div
-          dir="rtl"
-          style={{
-            fontFamily: 'Cairo',
-            fontWeight: 800,
-            fontSize: 96,
-            lineHeight: 1.45,
-            color: '#f3f1ec',
-            textAlign: 'right',
-            letterSpacing: 0,
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'flex-start',
-            flexDirection: 'row',
-            visibility: ready ? 'visible' : 'hidden',
-          }}
-        >
-          {words.map((word, i) => {
-            const p = spring({frame: frame - 8 - i * 4, fps, config: {damping: 200, mass: 0.6}});
-            return (
-              <span
-                key={`${word}-${i}`}
-                style={{
-                  display: 'inline-block',
-                  marginLeft: 22,
-                  marginBottom: 6,
-                  opacity: p,
-                  transform: `translateY(${(1 - p) * 46}px)`,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {word}
-              </span>
-            );
-          })}
-        </div>
-
-        <div
-          style={{
-            height: 10,
-            width: interpolate(frame, [20, 55], [0, 260], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}),
-            backgroundColor: '#2dc8b4',
-            marginTop: 44,
-            borderRadius: 6,
-          }}
-        />
-      </AbsoluteFill>
-    </AbsoluteFill>
-  );
-};
-```
-
-ثلاث نقاط هنا هي التي تُفسد النتيجة لو غيّرتها:
-
-- `flexDirection: 'row'` وليس `row-reverse`. مع `dir="rtl"` المتصفح يرتب الكلمات من اليمين أصلًا، و`row-reverse` يقلبها مرتين فتصير الكلمات معكوسة الترتيب.
-- التحريك على `words` لا على الحروف. تقسيم الكلمة العربية إلى حروف يفصل الاتصال.
-- `letterSpacing: 0` و`whiteSpace: 'nowrap'` لكل كلمة.
-
-### ٣. العدّاد فوق الرأس
-
-```tsx
-// src/CounterOverHead.tsx (المنطق الأساسي)
-const progress = interpolate(frame, [0, durationInFrames * 0.55], [0, 1], {
-  extrapolateLeft: 'clamp',
-  extrapolateRight: 'clamp',
-});
-const shown = Math.round(value * progress);
-```
-
-الرقم كبير (`fontSize: 340`, `fontWeight: 900`) بلون التمييز، وتحته السطر العربي بخط Cairo، و`fontVariantNumeric: 'tabular-nums'` حتى لا يهتز عرض الرقم وهو يصعد.
-
-### ٤. أوامر التشغيل التي استخدمتها
-
-```bash
-npm install
-npx remotion still ArabicTitle out/frame.png --frame=60
-npx remotion render ArabicTitle out/demo.mp4
-```
-
-### ملاحظة عن الأرقام
-
-اكتب الأرقام في العنوان بالأرقام اللاتينية: `24`. عندي خرجت `٢٤` العربية الهندية في خط Cairo بشكل يشبه `٤٣` في الرندر، وهي أسهل غلطة تمرّ دون ملاحظة. راجع الرقم في أول إطار قبل التصدير.
+قسم الكود فاضي عن قصد. لن أضع هنا مقتطفًا لم أشغّله وأرَ ناتجه. عندما يُرندر المحرك ويُنتج إطارًا فعليًا، يُضاف هنا كما هو.
 
 ## الكيت الكامل
 
 هذا الدليل يغطي إصلاح العرض. الكيت الكامل فيه المشروع الجاهز، وإعدادات الرندر، والبرومبتات التي أنتجت عملًا فعليًا، والملاحظات التي وفّرت أسابيع من المحاولة:
 
-https://jokramro.gumroad.com/l/arabic-vertical-video-kit
+<!-- اللينك بعد ما المنتج ينزل -->
+
+---
+
+## English: Arabic text on video — quick fixes
+
+Four symptoms, four different causes. Fixing the wrong one is the usual reason nothing improves.
+
+| What you see | What it actually is | Fix |
+| --- | --- | --- |
+| Empty boxes or tofu instead of letters | The font you render with has no Arabic glyphs | Ship the font with the project and wait for it to load before the first frame |
+| Letters rendered disconnected | No shaping engine: Arabic is cursive, and glyphs have to be joined | Render in a browser engine, or put HarfBuzz in front |
+| Full stop at the wrong end, English reversed | Base direction is unset | Set `dir` on the root element, not in CSS |
+| Gaps inside a word | `letter-spacing` is adding space between characters | Set it to `normal` |
+
+**Fonts.** Tofu is coverage, not styling. Bundle the font file, load it, and block the render until it is ready. Remotion documents three routes: `@remotion/google-fonts`, `@remotion/fonts` for a local file in `public/`, or the `FontFace` API directly. Since v2.2, Remotion waits for fonts imported through CSS; the other routes need an explicit wait.
+
+**Shaping.** A browser shapes Arabic. Native canvas text drawing and most Node text stacks do not, which is why ffmpeg-and-canvas pipelines produce isolated letters. Either render inside a browser engine or add a shaping engine (HarfBuzz) between the text and the font. If you need to force a join that the rules would not produce, use `U+200D` (ZWJ), not `U+0640` (tatweel), which adds a visible glyph.
+
+**Direction.** Base direction decides where a sentence starts, where punctuation lands, and how mixed Arabic/English resolves. W3C is explicit: set `dir` on the `html` element and do not set base direction in CSS. Use `dir="auto"` for text that arrives at runtime.
+
+**Spacing.** `letter-spacing` inserts space between characters. Arabic joins them, so added space visually breaks the join. If a line needs to be wider, raise the font size.
+
+Sources are listed at the end of this file.
+
+---
 
 ## المصادر
 
