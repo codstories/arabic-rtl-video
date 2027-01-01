@@ -1,0 +1,17 @@
+{
+  "name": "arabic-rtl-title",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Remotion component that renders Arabic titles right to left, word by word, with the Cairo font loaded before the first frame.",
+  "scripts": {
+    "studio": "remotion studio",
+    "still": "remotion still ArabicTitle out/preview.png --frame=100",
+    "render": "remotion render ArabicTitle out/title.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.553",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.553"
+  }
+}
