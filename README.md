@@ -8,19 +8,19 @@
 
 ```bash
 npm install
-npx remotion studio        # معاينة
-npx remotion still ArabicTitle out/preview.png --frame=100
-npx remotion render ArabicTitle out/title.mp4
+npx remotion studio index.ts
+npx remotion still index.ts ArabicTitle out/preview.png --frame=100
+npx remotion render index.ts ArabicTitle out/title.mp4
 ```
 
 محتاج Node 18 أو أحدث. مفيش أي خدمة مدفوعة ومفيش حساب.
 
 ## اللي جواه
 
-- `src/ArabicTitle.tsx` — الكومبوننت: عنوان، سطر تمهيدي اختياري، لون التمييز، حجم الخط، سرعة ظهور الكلمات
-- `src/fonts.ts` — تحميل Cairo مع `delayRender`، فالرندر بيستنى الفونت قبل أول فريم
+- `ArabicTitle.tsx` — الكومبوننت: عنوان، سطر تمهيدي اختياري، لون التمييز، حجم الخط، سرعة ظهور الكلمات
+- `fonts.ts` — تحميل Cairo مع `delayRender`، فالرندر بيستنى الفونت قبل أول فريم
 - `public/fonts/Cairo.ttf` و`OFL.txt` — الخط وترخيصه
-- `src/Root.tsx` — كومبوزيشن `ArabicTitle` جاهز للتعديل
+- `Root.tsx` — كومبوزيشن `ArabicTitle` جاهز للتعديل
 
 ## الأربع حاجات اللي بتكسر العربي على الفيديو
 
@@ -47,19 +47,19 @@ One component that renders Arabic titles on video correctly: letters joined, lin
 
 ```bash
 npm install
-npx remotion studio
-npx remotion still ArabicTitle out/preview.png --frame=100
-npx remotion render ArabicTitle out/title.mp4
+npx remotion studio index.ts
+npx remotion still index.ts ArabicTitle out/preview.png --frame=100
+npx remotion render index.ts ArabicTitle out/title.mp4
 ```
 
 Node 18 or newer. No paid service, no account.
 
 ## What is in here
 
-- `src/ArabicTitle.tsx` — the component: headline, optional kicker, accent colour, font size, word speed
-- `src/fonts.ts` — loads Cairo with `delayRender`, so the render waits for the font before frame one
+- `ArabicTitle.tsx` — the component: headline, optional kicker, accent colour, font size, word speed
+- `fonts.ts` — loads Cairo with `delayRender`, so the render waits for the font before frame one
 - `public/fonts/Cairo.ttf` and `OFL.txt` — the font and its licence
-- `src/Root.tsx` — an `ArabicTitle` composition ready to edit
+- `Root.tsx` — an `ArabicTitle` composition ready to edit
 
 ## The four things that break Arabic on video
 
